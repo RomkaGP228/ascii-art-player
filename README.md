@@ -76,7 +76,7 @@ sudo cmake --install taglib/build && sudo ldconfig
 Готовый `shell.nix` лежит в корне репозитория:
 
 ```bash
-git clone <репозиторий> && cd ascii-art-player
+git clone https://github.com/RomkaGP228/ascii-art-player && cd ascii-art-player
 nix-shell
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
