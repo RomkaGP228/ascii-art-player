@@ -1,0 +1,63 @@
+name: Release
+
+# Push a tag like v0.1.0 -> CI builds the AppImage and attaches it to a
+# GitHub Release (the standard flow for C++ projects).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  appimage:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential ninja-build pkg-config python3-pip wget file \
+            libmpv-dev libfftw3-dev libutf8proc-dev
+          pip3 install --no-cache-dir "cmake>=3.28"
+
+      - name: Build TagLib 2 (runner ships 1.x)
+        run: |
+          git clone --depth 1 --recurse-submodules --shallow-submodules \
+              --branch v2.0.1 https://github.com/taglib/taglib /tmp/taglib
+          cmake -S /tmp/taglib -B /tmp/taglib/build -G Ninja \
+                -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+          cmake --build /tmp/taglib/build -j2
+          sudo cmake --install /tmp/taglib/build
+          sudo ldconfig
+
+      - name: Build asciamp
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j2
+
+      - name: Build AppImage
+        run: |
+          mkdir -p dist/AppDir/usr/bin \
+                   dist/AppDir/usr/share/applications \
+                   dist/AppDir/usr/share/icons/hicolor/256x256/apps
+          cp packaging/appimage/asciamp.desktop dist/AppDir/usr/share/applications/
+          cp packaging/appimage/asciamp.png \
+             dist/AppDir/usr/share/icons/hicolor/256x256/apps/asciamp.png
+          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage \
+               -O linuxdeploy
+          chmod +x linuxdeploy
+          ./linuxdeploy --appimage-extract-and-run \
+              --appdir dist/AppDir \
+              -e build/asciamp \
+              -d dist/AppDir/usr/share/applications/asciamp.desktop \
+              -i dist/AppDir/usr/share/icons/hicolor/256x256/apps/asciamp.png \
+              --output appimage
+          mv asciamp-*.AppImage dist/
+
+      - name: Attach AppImage to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/asciamp-*.AppImage

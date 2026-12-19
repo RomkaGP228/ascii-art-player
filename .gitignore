@@ -1,1 +1,7 @@
 build/
+build-*/
+dist/
+AppDir/
+linuxdeploy*.AppImage
+*.AppImage
+compile_commands.json

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=asciamp
+GenericName=Music Player
+Comment=ASCII art music player for the terminal
+Exec=asciamp
+Icon=asciamp
+Terminal=true
+Categories=AudioVideo;Audio;Player;ConsoleOnly;
