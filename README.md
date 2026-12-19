@@ -20,91 +20,77 @@
 +----------------------------------------------------------------------------------------------------+
 ```
 
-## Как собрать
-
-FTXUI и stb_image лежат в `external/` (клонируются один раз), остальное —
-системные пакеты (таблица в разделе ниже).
-
-```bash
-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-```
-
-Минимальный размер терминала — 90×20; комфортно — от 120×30.
-
 ## Как запустить
 
-```bash
-./build/asciamp /путь/к/папке/с/музыкой
-# или без аргумента — возьмёт папку из ~/.config/asciamp/config
-```
+### Способ 1 — готовый AppImage (ничего ставить не нужно)
 
-Форматы: MP3, FLAC, OGG Vorbis, Opus, WAV, **M4A/ALAC (MP4)**.
-
-## AppImage (запуск без сборки)
-
-Готовый образ собирается одной командой (нужен Docker):
+Скачай `asciamp-x86_64.AppImage` со страницы Releases и запусти:
 
 ```bash
-./packaging/appimage/build-appimage.sh
-# -> dist/asciamp-x86_64.AppImage
+chmod +x asciamp-x86_64.AppImage
+./asciamp-x86_64.AppImage /путь/к/музыке
+# если система ругается на FUSE:
+./asciamp-x86_64.AppImage --appimage-extract-and-run /путь/к/музыке
 ```
 
-Внутри — бинарник и все библиотеки (libmpv, taglib, fftw), собрано на Ubuntu
-22.04 (glibc 2.35), поэтому образ запускается на Ubuntu 22.04+, Debian 12+,
-Fedora 36+ и других свежих дистрибутивах. Ставить ничего не нужно:
+Работает на Ubuntu 22.04+, Debian 12+, Fedora 36+, Arch — библиотеки
+(libmpv, taglib, fftw) уже внутри. Для эквалайзера нужен системный `ffmpeg`;
+без него плеер работает, просто без спектра.
 
-```bash
-./dist/asciamp-x86_64.AppImage /путь/к/музыке
-# если в системе нет FUSE2:
-./dist/asciamp-x86_64.AppImage --appimage-extract-and-run /путь/к/музыке
-```
+### Способ 2 — собрать из исходников
 
-Эквалайзер использует системный `ffmpeg`, если он установлен; без него плеер
-работает, просто без спектра.
-
-Пуш тега `v*` в GitHub собирает AppImage и прикладывает его к Release
-(`.github/workflows/release.yml`) — как принято в C++-репозиториях.
-
-### NixOS
-
-«Обычные» динамические бинарники и AppImage на NixOS без подготовки не
-запускаются — там нет стандартного загрузчика `/lib64/ld-linux`. Два пути:
-
-**1. Собрать из исходников (рекомендуется)** — готовый `shell.nix` лежит в
-корне репозитория:
-
-```bash
-git clone <репозиторий> && cd ascii-art-player
-nix-shell                                                # окружение с cmake/mpv/taglib/fftw/ffmpeg
-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-./build/asciamp ~/Music
-```
-
-**2. AppImage через `appimage-run`** (без сборки):
-
-```bash
-nix-shell -p appimage-run --run "appimage-run asciamp-x86_64.AppImage ~/Music"
-```
-
-Либо разово включить в `configuration.nix` `programs.nix-ld.enable = true;` —
-после этого AppImage запускается напрямую.
-
-## Зависимости для сборки из исходников
+**Шаг 1.** Поставь пакеты своего дистрибутива:
 
 | Дистрибутив | Команда |
 |---|---|
 | Ubuntu / Debian | `sudo apt install build-essential cmake ninja-build pkg-config libmpv-dev libfftw3-dev libtag1-dev ffmpeg` |
 | Arch | `sudo pacman -S --needed base-devel cmake ninja pkgconf mpv taglib fftw ffmpeg` |
 | Fedora | `sudo dnf install gcc-c++ cmake ninja-build pkgconf-pkg-config mpv-devel taglib-devel fftw-devel ffmpeg` |
-| NixOS | готовый `shell.nix` в корне репозитория: `nix-shell` → собрать → `./build/asciamp` |
 
-Требования: компилятор с C++20 (gcc ≥ 11), **cmake ≥ 3.28** (FTXUI v7; на
-старых дистрибутивах — `pip install "cmake>=3.28"`), **TagLib ≥ 2.0**
-(`pkg-config --modversion taglib`). На Ubuntu ≤ 24.04 / Debian ≤ 12 TagLib 1.x
-в репозиториях — собери TagLib 2 из исходников (см. скрипт
-`packaging/appimage/build-inside.sh` — там ровно те же шаги).
+Проверка: `pkg-config --modversion taglib` должно показать **2.0 или новее**.
+
+**Шаг 2.** Собери и запусти:
+
+```bash
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+./build/asciamp /путь/к/музыке
+```
+
+<details>
+<summary>Если TagLib старше 2.0 (Ubuntu ≤ 24.04, Debian ≤ 12) — собрать TagLib 2 из исходников</summary>
+
+```bash
+sudo apt install -y libutf8proc-dev
+git clone --depth 1 --recurse-submodules --shallow-submodules \
+    --branch v2.0.1 https://github.com/taglib/taglib
+cmake -S taglib -B taglib/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+cmake --build taglib/build -j$(nproc)
+sudo cmake --install taglib/build && sudo ldconfig
+```
+
+</details>
+
+### NixOS
+
+Готовый `shell.nix` лежит в корне репозитория:
+
+```bash
+git clone <репозиторий> && cd ascii-art-player
+nix-shell
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+./build/asciamp ~/Music
+```
+
+Готовый AppImage тоже можно запустить — через `appimage-run` или включив
+`programs.nix-ld.enable = true;` в `configuration.nix`.
+
+---
+
+Без аргументов плеер берёт папку из конфига (`~/.config/asciamp/config`,
+пишется автоматически при выходе). Форматы: MP3, FLAC, OGG Vorbis, Opus, WAV,
+**M4A/ALAC (MP4)**. Минимальный размер терминала — 90×20, комфортно от 120×30.
 
 ## Библиотека и альбомы
 
@@ -182,8 +168,15 @@ volume=70                    # громкость 0..100
 color=0                      # 1 — цветные ASCII-обложки по умолчанию
 ```
 
-Пишется автоматически при выходе (и при выборе папки). `--music-dir` из
-командной строки имеет приоритет.
+Пишется автоматически при выходе. `--music-dir` из командной строки имеет
+приоритет.
+
+## Релизы (для мейнтейнера)
+
+Пуш тега `v*` в GitHub запускает `.github/workflows/release.yml`: CI собирает
+AppImage (на Ubuntu 22.04, чтобы бинарник требовал старую glibc и запускался
+везде) и прикладывает его к Release. Docker не используется. Иконка и
+`.desktop`-файл для упаковки лежат в `packaging/appimage/`.
 
 ## Структура проекта
 
@@ -204,9 +197,11 @@ src/
 ├── audio/
 │   ├── mpv_backend.cpp — управление mpv (только async-команды)
 │   └── spectrum.cpp    — эквалайзер: ffmpeg-пайп → FFTW → полосы
-└── packaging/appimage/ — Dockerfile + скрипты сборки AppImage
-     (packaging/ лежит в корне проекта, рядом с src/)
+└── packaging/appimage/ — иконка и .desktop для CI-упаковки AppImage
 ```
+
+FTXUI и stb_image — вендорены в `external/` (клонируются один раз при настройке
+репозитория), в системные пакеты не входят.
 
 ## Как это устроено
 
