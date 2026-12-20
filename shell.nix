@@ -14,6 +14,9 @@ pkgs.mkShell {
     taglib         # >= 2.0 (в nixpkgs с середины 2024)
     fftw
     ffmpeg         # системный ffmpeg для спектр-визуализатора
+    fftwFloat
+    zlib
+
   ];
 
   shellHook = ''
