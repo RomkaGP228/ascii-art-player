@@ -25,4 +25,8 @@ bool is_image_file(const std::filesystem::path& p);
 TrackMeta read_meta(const std::filesystem::path& p);
 std::optional<CoverData> read_embedded_cover(const std::filesystem::path& p);
 
+// TagLib prints warnings about broken files to stderr; in a TUI that corrupts
+// the screen. Install a listener that swallows them.
+void silence_taglib_warnings();
+
 std::string lower_ascii(std::string s);

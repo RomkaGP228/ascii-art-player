@@ -13,6 +13,7 @@
 #include <mp4file.h>
 #include <mp4tag.h>
 #include <mpegfile.h>
+#include <tdebuglistener.h>
 #include <oggfile.h>
 #include <opusfile.h>
 #include <tag.h>
@@ -45,6 +46,20 @@ bool is_image_file(const std::filesystem::path& p) {
 }
 
 static std::string t2s(const TagLib::String& s) { return s.to8Bit(true); }
+
+namespace {
+// Swallows TagLib's warnings ("could not find a valid first MPEG frame...",
+// "Moov Atom not found", ...) that would otherwise leak onto the TUI.
+class SilentTagLibListener : public TagLib::DebugListener {
+ public:
+  void printMessage(const TagLib::String& msg) override { (void)msg; }
+};
+}  // namespace
+
+void silence_taglib_warnings() {
+  static SilentTagLibListener listener;
+  TagLib::setDebugListener(&listener);
+}
 
 TrackMeta read_meta(const std::filesystem::path& p) {
   TrackMeta m;

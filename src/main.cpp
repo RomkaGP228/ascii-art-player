@@ -1,4 +1,5 @@
 #include "core/library.hpp"
+#include "core/metadata.hpp"
 #include "settings.hpp"
 #include "ui/app.hpp"
 
@@ -28,6 +29,8 @@ void usage() {
 } // namespace
 
 int main(int argc, char **argv) {
+  silence_taglib_warnings();
+
   Settings st = load_settings();
   std::string dump = "";
   std::string renderTest;

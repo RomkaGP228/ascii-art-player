@@ -1,64 +1,70 @@
-# asciamp — ASCII-плеер для терминала
+# asciamp — an ASCII-art music player for your terminal
 
-Музыкальный плеер для консоли, полностью нарисованный ASCII-символами: рамки
-`+ - |`, обложки альбомов — ASCII-арт, спектр-визуализатор — ASCII-столбики.
-Структура как у классического медиаплеера: выбрал папку — видишь альбомы
-(две обложки в ряд, под ними — срез следующего ряда, чтобы было видно, что
-список скроллится), справа — список треков. Всё кликается мышью. Папку можно
-выбрать прямо в плеере — вкладка `[3] Folder`.
+[![Release CI](https://github.com/RomkaGP228/ascii-art-player/actions/workflows/release.yml/badge.svg)](https://github.com/RomkaGP228/ascii-art-player/actions/workflows/release.yml)
+
+English | [Русский](README.ru.md)
+
+A terminal music player drawn entirely in ASCII: `+ - |` borders, album covers
+rendered as ASCII art, a spectrum visualizer made of ASCII bars. Classic
+media-player layout: pick a folder, see your albums (two covers per row with a
+peek of the next row so it's obvious the grid scrolls), track list on the
+right. Everything is mouse-clickable, and you can pick the music folder right
+inside the player — the `[3] Folder` tab.
 
 ```
 +----------------------------------------------------------------------------------------------------+
 |  [1] Library    [2] Now Playing    [3] Folder                            search: ( / )             |
 +---------------------------------------+------------------------------------+-----------------------+
-|  .:-=+*#%@....      .:-=+*#%@....     |  9mm  [9mice-9MM[ALAC]]            |  ####@@@@@ (спектр    |
-|  (обложка)          (обложка)         |  9mice  -  14 tracks               |  во всю ширину        |
-|   9mm [ALAC]        9mm [archive]     |  > 1. jenna               2:15     |  справа)              |
-|  ......(срез след. ряда)......       |  * 2. nirvana             2:01     |                       |
+|  .:-=+*#%@....      .:-=+*#%@....     |  9mm  [9mice-9MM[ALAC]]            |  ####@@@@@  <-        |
+|  (cover)            (cover)           |  9mice  -  14 tracks               |  full-width           |
+|   9mm [ALAC]        9mm [archive]     |  > 1. jenna               2:15     |  spectrum             |
+|  ......(next row, peeking)......     |  * 2. nirvana             2:01     |                       |
 +---------------------------------------+------------------------------------+-----------------------+
 | [|<<] [ || ] [>>|]  [####--------------] 1:23/2:15   VOL[###.....]   [SHUF]  [R:ALL]               |
 +----------------------------------------------------------------------------------------------------+
 ```
 
-## Как запустить
+## How to run
 
-### Способ 1 — готовый AppImage (ничего ставить не нужно)
+### Option 1 — ready-made AppImage (nothing to install)
 
-Скачай `asciamp-x86_64.AppImage` со страницы Releases и запусти:
+Download `asciamp-x86_64.AppImage` from the
+[Releases](https://github.com/RomkaGP228/ascii-art-player/releases) page and run it:
 
 ```bash
 chmod +x asciamp-x86_64.AppImage
-./asciamp-x86_64.AppImage /путь/к/музыке
-# если система ругается на FUSE:
-./asciamp-x86_64.AppImage --appimage-extract-and-run /путь/к/музыке
+./asciamp-x86_64.AppImage /path/to/music
+# if your system complains about FUSE:
+./asciamp-x86_64.AppImage --appimage-extract-and-run /path/to/music
 ```
 
-Работает на Ubuntu 22.04+, Debian 12+, Fedora 36+, Arch — библиотеки
-(libmpv, taglib, fftw) уже внутри. Для эквалайзера нужен системный `ffmpeg`;
-без него плеер работает, просто без спектра.
+Runs on Ubuntu 22.04+, Debian 12+, Fedora 36+, Arch — the libraries (libmpv,
+taglib, fftw) are bundled inside. The spectrum visualizer uses the system
+`ffmpeg` if it's installed; without it the player works fine, just without the
+spectrum.
 
-### Способ 2 — собрать из исходников
+### Option 2 — build from source
 
-**Шаг 1.** Поставь пакеты своего дистрибутива:
+**Step 1.** Install the packages for your distro:
 
-| Дистрибутив | Команда |
+| Distro | Command |
 |---|---|
 | Ubuntu / Debian | `sudo apt install build-essential cmake ninja-build pkg-config libmpv-dev libfftw3-dev libtag1-dev ffmpeg` |
 | Arch | `sudo pacman -S --needed base-devel cmake ninja pkgconf mpv taglib fftw ffmpeg` |
 | Fedora | `sudo dnf install gcc-c++ cmake ninja-build pkgconf-pkg-config mpv-devel taglib-devel fftw-devel ffmpeg` |
 
-Проверка: `pkg-config --modversion taglib` должно показать **2.0 или новее**.
+Make sure `pkg-config --modversion taglib` reports **2.0 or newer**.
 
-**Шаг 2.** Собери и запусти:
+**Step 2.** Build and run:
 
 ```bash
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
-./build/asciamp /путь/к/музыке
+./build/asciamp /path/to/music
 ```
 
 <details>
-<summary>Если TagLib старше 2.0 (Ubuntu ≤ 24.04, Debian ≤ 12) — собрать TagLib 2 из исходников</summary>
+<summary>If your TagLib is older than 2.0 (Ubuntu ≤ 24.04, Debian ≤ 12) — build TagLib 2 from source</summary>
 
 ```bash
 sudo apt install -y libutf8proc-dev
@@ -73,7 +79,7 @@ sudo cmake --install taglib/build && sudo ldconfig
 
 ### NixOS
 
-Готовый `shell.nix` лежит в корне репозитория:
+A ready-made `shell.nix` sits in the repo root:
 
 ```bash
 git clone https://github.com/RomkaGP228/ascii-art-player && cd ascii-art-player
@@ -83,26 +89,28 @@ cmake --build build
 ./build/asciamp ~/Music
 ```
 
-Готовый AppImage тоже можно запустить — через `appimage-run` или включив
-`programs.nix-ld.enable = true;` в `configuration.nix`.
+The AppImage also works there — via `appimage-run`, or enable
+`programs.nix-ld.enable = true;` in `configuration.nix` and run it directly.
 
 ---
 
-Без аргументов плеер берёт папку из конфига (`~/.config/asciamp/config`,
-пишется автоматически при выходе). Форматы: MP3, FLAC, OGG Vorbis, Opus, WAV,
-**M4A/ALAC (MP4)**. Минимальный размер терминала — 90×20, комфортно от 120×30.
+Without arguments the player uses the folder from its config
+(`~/.config/asciamp/config`, written automatically on exit). Supported formats:
+MP3, FLAC, OGG Vorbis, Opus, WAV, **M4A/ALAC (MP4)**. Minimum terminal size is
+90×20; 120×30 or larger is comfortable.
 
-## Библиотека и альбомы
+## Library and albums
 
-Папка сканируется рекурсивно: подпапки = альбомы (гибридно — если внутри одной
-папки теги указывают на разные альбомы, они разобьются; «бесхозные» файлы в
-корне соберутся в альбомы по тегам). Если один альбом лежит в двух папках
-(например, ALAC и FLAC-копии), к названию добавляется имя папки, чтобы карточки
-не путались. Новые файлы подхватываются по `F5` или при повторном выборе папки.
+The folder is scanned recursively: subfolders = albums (hybrid mode — if the
+tags inside one folder point to different albums they get split; loose files in
+the scan root are grouped into albums by their tags). If the same album lives
+in two folders (say, an ALAC and a FLAC copy), the folder name is appended to
+the title so the cards don't get confused. New files are picked up by `F5` or
+by re-picking the folder.
 
-## Выбор папки в интерфейсе
+## Picking the folder inside the player
 
-Вкладка `[3] Folder` (клавиша `3` или клик по кнопке):
+The `[3] Folder` tab (press `3` or click the button):
 
 ```
 | /home/user                                                     |
@@ -113,113 +121,113 @@ cmake --build build
 | [ scan this folder ]        Enter: open   Backspace: up        |
 ```
 
-`Enter` / двойной клик — войти в папку, `Backspace` — наверх, `[ scan this
-folder ]` — сканировать текущую папку (Enter на аудиофайле — сканируется его
-папка). Выбор запоминается в конфиге.
+`Enter` / double click — enter a folder, `Backspace` — go up,
+`[ scan this folder ]` — scan the current folder (pressing Enter on an audio
+file scans its folder). Your choice is saved to the config.
 
-## Управление
+## Controls
 
-| Мышь | действие |
+| Mouse | action |
 |---|---|
-| клик по обложке | выбрать альбом (двойной клик — играть) |
-| клик по срезу следующего ряда | прокрутить сетку вниз |
-| клик по треку | играть трек |
-| клик по прогресс-бару | перемотка (drag тоже) |
-| клик по VOL-бару | громкость (drag) |
-| клик по `[1]` / `[2]` / `[3]` | вкладки Library / Now Playing / Folder |
-| клик по `[shuf]` / `[r:off]` | shuffle / режим повтора |
-| колесо мыши | скролл сетки альбомов / списка треков |
+| click a cover | select the album (double click — play) |
+| click the peeking next row | scroll the grid down |
+| click a track | play it |
+| click the progress bar | seek (drag works too) |
+| click the VOL bar | volume (drag) |
+| click `[1]` / `[2]` / `[3]` | Library / Now Playing / Folder tabs |
+| click `[shuf]` / `[r:off]` | shuffle / repeat mode |
+| mouse wheel | scroll the album grid / track list |
 
-| Клавиши | действие |
+| Keys | action |
 |---|---|
 | `Space` | play / pause |
-| `n` / `p` | следующий / предыдущий трек |
-| `←` `→` | перемотка ±5 c (когда фокус на списке треков) |
-| `↑` `↓` `←` `→` | навигация по альбомам / трекам |
-| `Enter` | играть альбом / трек |
-| `Tab` | фокус: альбомы → треки → поиск |
-| `/` | поиск по альбомам, `Esc` — сброс |
-| `1` / `2` / `3` | вкладки Library / Now Playing / Folder |
+| `n` / `p` | next / previous track |
+| `←` `→` | seek ±5 s (when the track list has focus) |
+| `↑` `↓` `←` `→` | navigate albums / tracks |
+| `Enter` | play album / track |
+| `Tab` | focus: albums → tracks → search |
+| `/` | search albums, `Esc` — reset |
+| `1` / `2` / `3` | Library / Now Playing / Folder tabs |
 | `s` | shuffle, `r` — repeat off→all→one |
-| `v` | спектр-визуализатор |
-| `c` | цветные ASCII-обложки (truecolor) |
-| `+` / `-` | громкость |
-| `F5` | пересканировать папку |
-| `q` | выход |
+| `v` | spectrum visualizer |
+| `c` | colored ASCII covers (truecolor) |
+| `+` / `-` | volume |
+| `F5` | rescan folder |
+| `q` | quit |
 
-## Отладка
+## Debugging
 
 ```bash
-./build/asciamp --dump-library /путь          # что нашёл сканер
-./build/asciamp --render-test /путь 120 34 --sync-covers   # кадр UI в текст
-./build/asciamp --render-test /путь 220 50 --render-tab 1  # вкладка Now Playing
+./build/asciamp --dump-library /path           # what the scanner found
+./build/asciamp --render-test /path 120 34 --sync-covers   # one UI frame as text
+./build/asciamp --render-test /path 220 50 --render-tab 1  # the Now Playing tab
 ```
 
-`--render-test` рендерит один кадр интерфейса в текст — самый быстрый способ
-проверить правки вёрстки, не запуская звук.
+`--render-test` renders a single frame of the UI as text — the fastest way to
+check layout changes without touching the audio stack.
 
-## Конфиг
+## Config
 
-`~/.config/asciamp/config`, простые `ключ=значение`:
+`~/.config/asciamp/config`, simple `key=value` lines:
 
 ```
-music_dir=/home/user/Music   # папка, открываемая при старте
-volume=70                    # громкость 0..100
-color=0                      # 1 — цветные ASCII-обложки по умолчанию
+music_dir=/home/user/Music   # folder opened at startup
+volume=70                    # volume 0..100
+color=0                      # 1 — colored ASCII covers by default
 ```
 
-Пишется автоматически при выходе. `--music-dir` из командной строки имеет
-приоритет.
+Written automatically on exit. `--music-dir` on the command line takes
+priority.
 
-## Релизы (для мейнтейнера)
+## Releases (maintainers)
 
-Пуш тега `v*` в GitHub запускает `.github/workflows/release.yml`: CI собирает
-AppImage (на Ubuntu 22.04, чтобы бинарник требовал старую glibc и запускался
-везде) и прикладывает его к Release. Docker не используется. Иконка и
-`.desktop`-файл для упаковки лежат в `packaging/appimage/`.
+Pushing a `v*` tag triggers `.github/workflows/release.yml`: CI builds the
+AppImage (on Ubuntu 22.04, so the binary requires an old glibc and runs
+everywhere) and attaches it to the Release. No Docker involved. The icon and
+`.desktop` file used for packaging live in `packaging/appimage/`.
 
-## Структура проекта
+## Project layout
 
 ```
 src/
-├── main.cpp            — аргументы командной строки, режимы отладки
-├── settings.*          — чтение/запись конфига
+├── main.cpp            — command line parsing, debug modes
+├── settings.*          — config read/write
 ├── ui/
-│   ├── app.*           — состояние, клавиши, мышь, геометрия (computeLayout)
-│   └── widgets.cpp     — отрисовка: рамки, обложки, трек-лист, спектр, кнопки
+│   ├── app.*           — state, keys, mouse, geometry (computeLayout)
+│   └── widgets.cpp     — rendering: frames, covers, track list, spectrum, buttons
 ├── core/
-│   ├── asciiart.cpp    — конвертер картинка→ASCII (рампа " .:-=+*#%@")
-│   ├── cover.cpp       — поиск обложек, LRU-кэши в памяти, фоновая сборка
-│   ├── library.cpp     — скан папки, гибридная группировка альбомов
-│   ├── metadata.cpp    — теги и извлечение картинок (TagLib 2)
-│   ├── player.cpp      — очередь, shuffle/repeat, next/prev
-│   └── types.hpp       — структуры Track/Album
+│   ├── asciiart.cpp    — image→ASCII converter (the " .:-=+*#%@" ramp)
+│   ├── cover.cpp       — cover lookup, in-memory LRU caches, background builds
+│   ├── library.cpp     — folder scan, hybrid album grouping
+│   ├── metadata.cpp    — tags and artwork extraction (TagLib 2)
+│   ├── player.cpp      — queue, shuffle/repeat, next/prev
+│   └── types.hpp       — Track/Album structs
 ├── audio/
-│   ├── mpv_backend.cpp — управление mpv (только async-команды)
-│   └── spectrum.cpp    — эквалайзер: ffmpeg-пайп → FFTW → полосы
-└── packaging/appimage/ — иконка и .desktop для CI-упаковки AppImage
+│   ├── mpv_backend.cpp — mpv control (async commands only)
+│   └── spectrum.cpp    — visualizer: ffmpeg pipe → FFTW → bands
+└── packaging/appimage/ — icon and .desktop file used by the CI packaging
 ```
 
-FTXUI и stb_image — вендорены в `external/` (клонируются один раз при настройке
-репозитория), в системные пакеты не входят.
+FTXUI and stb_image are vendored in `external/` (cloned once when the repo is
+set up); they are not system packages.
 
-## Как это устроено
+## How it works
 
-- **UI**: FTXUI v7, но весь интерфейс — один кастомный рендер с
-  детерминированной геометрией: размеры всех панелей считаются из размера
-  терминала, поэтому каждый клик мыши попадает в точно известный прямоугольник.
-- **Звук**: libmpv, прилинкован в процесс; все команды — только асинхронные
-  (`mpv_command_async`), поэтому UI не может зависнуть на mpv. Автопереход к
-  следующему треку — по END_FILE.
-- **Теги и обложки**: TagLib 2. Обложка ищется: тег файла (APIC / FLAC Picture /
-  Xiph METADATA_BLOCK_PICTURE / MP4 `covr`) → `cover.jpg`/`folder.jpg`/любая
-  картинка в папке альбома → ASCII-заглушка. Картинка декодируется stb_image,
-  уменьшается box-усреднением под размер ячейки и переводится в рампу
-  ` .:-=+*#%@`.
-- **Никакого кэша на диске**: сырые картинки и ASCII-версии живут только в
-  маленьких LRU-кэшах в памяти; визуализатор декодирует трек параллельным
-  `ffmpeg`-процессом в pipe (только stdout, без файлов).
-- **Визуализатор**: окно 1024 сэмплов, заканчивающееся ровно на позиции
-  воспроизведения (окно Ханна против «пирамид»), → FFTW → 64 логарифмические
-  полосы (40 Гц…14 кГц) → сглаживание с пиками → ASCII-столбики. Буфер
-  декодирования ограничен ~2 сек впереди от игровой позиции.
+- **UI**: FTXUI v7, but the whole interface is one custom render with
+  deterministic geometry — every panel size is computed from the terminal
+  size, so every mouse click lands on a precisely known rectangle.
+- **Audio**: libmpv linked into the process; every command is async-only
+  (`mpv_command_async`), so the UI can never block on mpv. Auto-advance to the
+  next track happens on END_FILE.
+- **Tags & covers**: TagLib 2. A cover is looked up in: the file's tag (APIC /
+  FLAC Picture / Xiph METADATA_BLOCK_PICTURE / MP4 `covr`) →
+  `cover.jpg`/`folder.jpg`/any image in the album folder → an ASCII fallback
+  pattern. The image is decoded with stb_image, box-average downsampled to the
+  cell size and mapped to the ` .:-=+*#%@` ramp.
+- **No disk cache**: raw images and their ASCII versions live only in small
+  in-memory LRU caches; the visualizer decodes the track in parallel through a
+  piped `ffmpeg` process (stdout only, no files).
+- **Visualizer**: a 1024-sample window ending exactly at the playback position
+  (Hann window against spectral leakage) → FFTW → 64 logarithmic bands
+  (40 Hz…14 kHz) → smoothing with peak-hold → ASCII bars. The decode buffer is
+  bounded to ~2 s ahead of the playhead.
